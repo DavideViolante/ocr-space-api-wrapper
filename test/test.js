@@ -2,6 +2,11 @@ const assert = require('assert');
 
 const { ocrSpace } = require('../index');
 const { base64string } = require('./base64string');
+const apiKey = process.env.OCR_SPACE_FREE_API_KEY || process.env.OCR_SPACE_API_KEY;
+
+if (!apiKey) {
+  throw new Error('Set OCR_SPACE_FREE_API_KEY or OCR_SPACE_API_KEY to run the OCR API tests.');
+}
 
 describe('Tests for OCR Space API Wrapper', () => {
   it('should throw if input is wrong', async () => {
@@ -11,7 +16,7 @@ describe('Tests for OCR Space API Wrapper', () => {
     await assert.rejects(() => ocrSpace(true));
   });
   it('should return results with a URL input', async () => {
-    const res1 = await ocrSpace('http://dl.a9t9.com/ocrbenchmark/eng.png', { apiKey: process.env.OCR_SPACE_API_KEY });
+    const res1 = await ocrSpace('http://dl.a9t9.com/ocrbenchmark/eng.png', { apiKey });
     assert.ok(res1.ParsedResults);
     assert.ok(res1.ParsedResults.length);
     assert.strictEqual(res1.OCRExitCode, 1);
@@ -19,7 +24,7 @@ describe('Tests for OCR Space API Wrapper', () => {
     assert.strictEqual(res1.SearchablePDFURL, 'Searchable PDF not generated as it was not requested.');
   });
   it('should return results with a local file input', async () => {
-    const res1 = await ocrSpace('./test/eng.png', { apiKey: process.env.OCR_SPACE_API_KEY });
+    const res1 = await ocrSpace('./test/eng.png', { apiKey });
     assert.ok(res1.ParsedResults);
     assert.ok(res1.ParsedResults.length);
     assert.strictEqual(res1.OCRExitCode, 1);
@@ -36,7 +41,7 @@ describe('Tests for OCR Space API Wrapper', () => {
     assert.strictEqual(res1.SearchablePDFURL, 'Searchable PDF not generated as it was not requested.');
   });
   it('should return results with a local file input and options #1', async () => {
-    const res1 = await ocrSpace('./test/eng.png', { apiKey: process.env.OCR_SPACE_API_KEY, language: 'eng' });
+    const res1 = await ocrSpace('./test/eng.png', { apiKey, language: 'eng' });
     assert.ok(res1.ParsedResults);
     assert.ok(res1.ParsedResults.length);
     assert.strictEqual(res1.OCRExitCode, 1);
@@ -45,7 +50,7 @@ describe('Tests for OCR Space API Wrapper', () => {
   });
   it('should return results with a local file input and options #2', async () => {
     const res1 = await ocrSpace('./test/eng.pdf', {
-      apiKey: process.env.OCR_SPACE_API_KEY,
+      apiKey,
       isCreateSearchablePdf: true,
       isSearchablePdfHideTextLayer: true,
       scale: true,
@@ -59,7 +64,7 @@ describe('Tests for OCR Space API Wrapper', () => {
   });
   it('should return results with a local file input and options with OCREngine 2', async () => {
     const res1 = await ocrSpace('./test/eng.pdf', {
-      apiKey: process.env.OCR_SPACE_API_KEY,
+      apiKey,
       isCreateSearchablePdf: true,
       isSearchablePdfHideTextLayer: true,
       scale: true,
@@ -74,7 +79,7 @@ describe('Tests for OCR Space API Wrapper', () => {
     // assert.match(res1.SearchablePDFURL, /https?:\/\/.*\.pdf/);
   });
   it('should return results with a local file input and filetype option', async () => {
-    const res1 = await ocrSpace('./test/eng.png', { apiKey: process.env.OCR_SPACE_API_KEY, filetype: 'PNG' });
+    const res1 = await ocrSpace('./test/eng.png', { apiKey, filetype: 'PNG' });
     assert.ok(res1.ParsedResults);
     assert.ok(res1.ParsedResults.length);
     assert.strictEqual(res1.OCRExitCode, 1);
@@ -83,7 +88,7 @@ describe('Tests for OCR Space API Wrapper', () => {
   it('should throw if the request is aborted', async () => {
     const controller = new AbortController();
     const { signal } = controller;
-    const promise = ocrSpace('./test/eng.png', { apiKey: process.env.OCR_SPACE_API_KEY, signal });
+    const promise = ocrSpace('./test/eng.png', { apiKey, signal });
     controller.abort();
     await assert.rejects(promise);
   });

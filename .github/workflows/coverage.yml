@@ -15,6 +15,7 @@ jobs:
     - name: Coverage
       env:
         OCR_SPACE_API_KEY: ${{ secrets.OCR_SPACE_API_KEY }}
+        OCR_SPACE_FREE_API_KEY: ${{ secrets.OCR_SPACE_FREE_API_KEY }}
       run: |
         npm ci
         npm run coverage
